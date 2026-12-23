@@ -3,7 +3,7 @@
  * OpenAI-compatible API service with SSE streaming support
  */
 
-import { requestUrl } from 'obsidian';
+import { Platform, requestUrl } from 'obsidian';
 import { FleurDictSettings } from '../types';
 
 /**
@@ -111,28 +111,59 @@ export class LLMService {
 
     const url = this.chatCompletionsUrl();
 
-    try {
-      const response = await requestUrl({
-        url,
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${this.settings.aiApiKey}`,
-        },
-        body: JSON.stringify(this.buildRequestBody(messages, false)),
-      });
+    const response = await requestUrl({
+      url,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${this.settings.aiApiKey}`,
+      },
+      body: JSON.stringify(this.buildRequestBody(messages, false)),
+    });
 
-      if (response.status !== 200) {
-        const errorText = response.text || `HTTP ${response.status}`;
-        throw new Error(`API 错误：${errorText}`);
-      }
-
-      const data = response.json;
-      return data.choices?.[0]?.message?.content || '';
-    } catch (error) {
-      console.error('FleurDict: LLM request failed:', error);
-      throw error;
+    if (response.status !== 200) {
+      const errorText = response.text || `HTTP ${response.status}`;
+      throw new Error(`API 错误：${errorText}`);
     }
+
+    const data = response.json;
+    return data.choices?.[0]?.message?.content || '';
+  }
+
+  // Some compatible gateways reject browser preflights. Opt in explicitly:
+  // never retry a billed request or forward credentials across redirects.
+  private chatRequest(url: string, init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal }): Promise<Response> {
+    if (!this.settings.aiDesktopHttps || !Platform.isDesktopApp || new URL(url).protocol !== 'https:') {
+      return fetch(url, init);
+    }
+    const https = require('node:https') as typeof import('node:https');
+    return new Promise((resolve, reject) => {
+      const request = https.request(url, {
+        method: init.method, headers: init.headers, signal: init.signal, timeout: 120_000,
+      }, response => {
+        const status = response.statusCode ?? 500;
+        if (status < 200 || status >= 300 || status === 204 || status === 205) {
+          response.resume();
+          reject(new Error(`API 错误：HTTP ${status}`));
+          return;
+        }
+        // Use the renderer's ReadableStream. Electron's Response can stringify
+        // a Node web stream from a different realm as "[object ReadableStream]".
+        const chunks = response[Symbol.asyncIterator]();
+        const body = new ReadableStream<Uint8Array>({
+          async pull(controller) {
+            const chunk = await chunks.next();
+            if (chunk.done) controller.close();
+            else controller.enqueue(new Uint8Array(chunk.value));
+          },
+          cancel() { response.destroy(); },
+        });
+        resolve(new Response(body, { status }));
+      });
+      request.on('error', reject);
+      request.on('timeout', () => request.destroy(new Error('AI 请求超时')));
+      request.end(init.body);
+    });
   }
 
   /**
@@ -160,7 +191,7 @@ export class LLMService {
 
     // Use fetch for streaming (Obsidian's requestUrl doesn't support streaming well)
     try {
-      const response = await fetch(url, {
+      const response = await this.chatRequest(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

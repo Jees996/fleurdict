@@ -1,4 +1,17 @@
-# FleurDict
+# FleurDict · Jees996 维护版
+
+基于 [gibsonchan-5/FleurDict](https://github.com/gibsonchan-5/fleurdict) 的独立版本，沿用 MIT 许可证。感谢原作者 gibsonchan5。此版本沿用插件 ID `fleurdict`，可以保留已有的设置和生词本。请勿与原版同时安装。社区商店的更新可能覆盖本版本。
+
+[下载发布版](https://github.com/Jees996/fleurdict/releases/latest) · [构建与测试](DEPLOYMENT.md) · [更新记录](CHANGELOG.md)
+
+### 1.6.0 使用提示
+
+- 鼠标放在笔记上可滚动原文。放在词典标题、释义或底部按钮上，可滚动较长的释义。按 Esc 或点击弹窗外部关闭。
+- 在「外观与快捷键」中可选「跟随选区」或「记住拖动位置」。设置页面会按面板宽度排列控件。
+- 「划词自动查询」默认关闭。开启后，在 Markdown 正文拖选 1–3 个英文单词（最多 64 个字符）会把选中的词发给所选在线词典。按住 Ctrl 再拖选可跳过自动查询。
+- 桌面端若测试连接成功、AI 详解却报 `Failed to fetch`，可以在「AI 设置」启用「桌面端 HTTPS 兼容模式」。该模式通过 Node.js 直连已配置的 HTTPS 服务，可能不使用浏览器代理，不自动重试或跟随重定向。
+
+This independent MIT-licensed edition is based on [FleurDict by gibsonchan-5](https://github.com/gibsonchan-5/fleurdict). It keeps the original plugin ID so existing data stays in place. Install one edition at a time. Updates from the community directory may replace this build.
 
 一款优雅的 Obsidian 英语词典插件，提供划词查询、AI 智能解析、生词本管理和间隔重复复习等完整学习体验。
 
@@ -11,9 +24,8 @@ An elegant English dictionary plugin for Obsidian, providing word lookup, AI-pow
 ### 核心功能
 
 #### 智能词典查询
-- **划词即查**：双击单词或划选短语，自动弹出词典释义
-- **多源聚合**：支持有道词典、Free Dictionary API、本地 JSON 词典、MDX 格式词典
-- **离线支持**：可导入本地词典文件，无网络也能查词
+- **划词即查**：双击单词查询，或开启划词自动查询后拖选短语
+- **多源聚合**：支持有道词典和 Free Dictionary API
 - **智能缓存**：自动缓存查询结果，减少重复请求
 
 #### PDF 阅读支持
@@ -72,23 +84,17 @@ FleurDict 没有遥测、统计上报或崩溃上报。除下列功能外，插�
 
 ### 安装方式
 
-#### 通过社区插件安装（推荐）
-
-1. 打开 Obsidian 设置 > 第三方插件
-2. 搜索 "FleurDict"
-3. 点击安装并启用
-
 #### 通过 BRAT 安装
 
 1. 在 Obsidian 中安装 [BRAT](https://github.com/TfTHacker/obsidian42-brat) 插件
 2. 打开 BRAT 设置，点击 "Add Beta Plugin"
-3. 输入仓库地址：`gibsonchan-5/fleurdict`
+3. 输入仓库地址：`Jees996/fleurdict`
 4. 点击 "Add Plugin" 完成安装
 
 #### 手动安装
 
-1. 从 [Releases](https://github.com/gibsonchan-5/fleurdict/releases) 下载最新版本
-2. 解压后将文件夹放入 Obsidian vault 的 `.obsidian/plugins/` 目录
+1. 从 [Releases](https://github.com/Jees996/fleurdict/releases) 下载最新版本
+2. 将 `main.js`、`manifest.json` 和 `styles.css` 放入 `.obsidian/plugins/fleurdict/`，保留已有的 `data.json`
 3. 在 Obsidian 设置中启用 FleurDict 插件
 
 ### 快速开始
@@ -102,8 +108,8 @@ FleurDict 没有遥测、统计上报或崩溃上报。除下列功能外，插�
 
 #### 2. 开始使用
 
-- **划词查词**：在编辑器中双击单词或划选短语
-- **PDF 查词**：直接在 PDF 阅读器中双击单词或划选短语，操作方式与笔记内完全一致
+- **划词查词**：在编辑器中双击单词，或开启划词自动查询后拖选短语
+- **PDF 查词**：在 PDF 阅读器中双击单词或选中短语后右键查词
 - **右键菜单**：右键点击选中的文本，选择“查词”、“AI 详解”、“加入生词本”
 - **侧栏视图**：点击左侧 ribbon 图标打开生词本或 AI 侧栏
 
@@ -114,8 +120,8 @@ FleurDict 没有遥测、统计上报或崩溃上报。除下列功能外，插�
 ### Features
 
 #### Smart Dictionary Lookup
-- **Click to look up**: Double-click a word or select a phrase to get instant definitions
-- **Multi-source**: Supports Youdao, Eudic, Free Dictionary API, and more
+- **Click to look up**: Double-click a word or enable opt-in drag lookup to send 1–3 selected English words to the configured online dictionary
+- **Multi-source**: Supports Youdao and Free Dictionary API
 - **Smart caching**: Automatic caching to reduce redundant API calls
 
 #### PDF Reading Support
@@ -171,22 +177,16 @@ FleurDict contains no telemetry, analytics or crash reporting. Apart from the fe
 
 ### Installation
 
-#### From Community Plugins (Recommended)
-
-1. Open Obsidian Settings > Community Plugins
-2. Search for "FleurDict"
-3. Click Install and Enable
-
 #### Via BRAT
 
 1. Install the [BRAT](https://github.com/TfTHacker/obsidian42-brat) plugin
 2. Open BRAT settings, click "Add Beta Plugin"
-3. Enter repository: `gibsonchan-5/fleurdict`
+3. Enter repository: `Jees996/fleurdict`
 
 #### Manual Installation
 
-1. Download the latest release from [Releases](https://github.com/gibsonchan-5/fleurdict/releases)
-2. Extract and copy the folder to `.obsidian/plugins/`
+1. Download the latest release from [Releases](https://github.com/Jees996/fleurdict/releases)
+2. Copy `main.js`, `manifest.json` and `styles.css` to `.obsidian/plugins/fleurdict/`. Keep any existing `data.json`.
 3. Enable in Obsidian Settings > Community Plugins
 
 ### Quick Start
@@ -197,8 +197,8 @@ Open Settings > FleurDict > AI Settings, enter your DeepSeek API Key to enable A
 
 #### 2. Start Using
 
-- **Look up words**: Double-click a word or select a phrase in the editor
-- **PDF lookup**: Double-click a word or select a phrase directly inside the PDF viewer
+- **Look up words**: Double-click a word or enable drag lookup in the editor
+- **PDF lookup**: Double-click a word or right-click a selected phrase in the PDF viewer
 - **Right-click menu**: Right-click selected text for "Look up", "AI Explanation", "Add to Vocabulary"
 - **Sidebar**: Click the ribbon icon on the left to open the Vocabulary Notebook or AI sidebar
 
@@ -244,8 +244,9 @@ Dictionary data sources used by this plugin:
 
 ## 联系方式 / Contact
 
-- GitHub: [@gibsonchan-5](https://github.com/gibsonchan-5)
-- Issues: [提交问题 / Report a bug](https://github.com/gibsonchan-5/fleurdict/issues)
+- Maintainer: [@Jees996](https://github.com/Jees996)
+- Original author: [@gibsonchan-5](https://github.com/gibsonchan-5)
+- Issues: [提交问题 / Report a bug](https://github.com/Jees996/fleurdict/issues)
 
 ---
 

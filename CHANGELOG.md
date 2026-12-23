@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-23
+
+First independent release based on gibsonchan-5/fleurdict at bccfd61.
+
+- Scroll the note through the area outside a popup and scroll definitions from any part of the popup.
+- Anchor double-clicks near the pointer, keep panels in view and offer an explicit saved-position mode.
+- Add optional short English drag lookup for Markdown and discard stale results.
+- Respect Obsidian's settings padding, stack narrow rows and use native toggles.
+- Add opt-in desktop HTTPS transport for compatible AI services that reject cross-origin preflight requests.
+- Fix TypeScript checks, wordbook folder selection and workspace event cleanup.
+
 ## [1.5.12] - 2026-12-06
 
 ### Added

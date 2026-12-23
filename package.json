@@ -1,9 +1,10 @@
 {
   "name": "fleurdict",
-  "version": "1.5.12",
+  "version": "1.6.0",
   "description": "An elegant English dictionary plugin for Obsidian",
   "main": "main.js",
   "scripts": {
+    "typecheck": "tsc --noEmit --skipLibCheck",
     "dev": "node esbuild.config.mjs",
     "build": "node esbuild.config.mjs production"
   },

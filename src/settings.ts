@@ -3,7 +3,7 @@
  * Plugin settings UI
  */
 
-import { App, PluginSettingTab, Setting, Notice } from 'obsidian';
+import { App, Platform, PluginSettingTab, Setting, Notice } from 'obsidian';
 import type FleurDictPlugin from './main';
 
 /**
@@ -23,9 +23,8 @@ export class FleurDictSettingTab extends PluginSettingTab {
   }
 
   display(): void {
-    const { containerEl } = this;
-    containerEl.empty();
-    containerEl.addClass('fleurdict-settings');
+    this.containerEl.empty();
+    const containerEl = this.containerEl.createDiv('fleurdict-settings');
 
     // =========================================================================
     // Section 1: Dictionary Sources
@@ -34,7 +33,7 @@ export class FleurDictSettingTab extends PluginSettingTab {
     new Setting(dictSection).setHeading().setName('词典源设置');
 
     dictSection.createEl('p', {
-      text: '查词引擎优先使用有道词典（免费、无需配置，中文释义），无结果时自动切换英文词典。',
+      text: '默认使用有道词典。选择“两者都用”后，有道无结果时会自动查询英文词典。',
       cls: 'fleurdict-settings-desc',
     });
 
@@ -202,7 +201,7 @@ export class FleurDictSettingTab extends PluginSettingTab {
               button.setDisabled(false);
               button.setButtonText('测试');
               button.removeCta();
-              button.removeWarning();
+              button.buttonEl.removeClass('mod-warning');
             }, 3000);
           });
       });
@@ -383,6 +382,16 @@ export class FleurDictSettingTab extends PluginSettingTab {
           });
       });
 
+    if (Platform.isDesktopApp) {
+      new Setting(aiSection)
+        .setName('桌面端 HTTPS 兼容模式')
+        .setDesc('适用于测试连接成功、AI 详解却报 Failed to fetch 的接口。通过系统网络直连配置的 HTTPS 地址，不跟随重定向。')
+        .addToggle(toggle => toggle.setValue(this.plugin.settings.aiDesktopHttps).onChange(async value => {
+          this.plugin.settings.aiDesktopHttps = value;
+          await this.plugin.saveSettings();
+        }));
+    }
+
     new Setting(aiSection)
       .setName('AI 详解自定义 Prompt')
       .setDesc('自定义 AI 详解的系统提示词，留空使用默认（资深英语教师七段式讲解）。占位符可用 {word} 代表查询单词。')
@@ -432,7 +441,7 @@ export class FleurDictSettingTab extends PluginSettingTab {
               button.setDisabled(false);
               button.setButtonText('测试');
               button.removeCta();
-              button.removeWarning();
+              button.buttonEl.removeClass('mod-warning');
             }, 3000);
           });
       });
@@ -551,16 +560,25 @@ export class FleurDictSettingTab extends PluginSettingTab {
     new Setting(uiSection).setHeading().setName('外观与快捷键');
 
     new Setting(uiSection)
+      .setName('划词自动查询')
+      .setDesc('在 Markdown 正文中用鼠标拖选 1–3 个英文单词后，自动将选中的词发给在线词典。默认关闭，双击查词始终可用。')
+      .addToggle(toggle => toggle.setValue(this.plugin.settings.autoLookup).onChange(async value => {
+        this.plugin.settings.autoLookup = value;
+        await this.plugin.saveSettings();
+      }));
+
+    new Setting(uiSection)
       .setName('弹窗位置')
-      .setDesc('词典弹窗的显示位置')
+      .setDesc('选择跟随选区、固定位置，或使用上次拖动后的位置。')
       .addDropdown((dropdown) => {
         dropdown
           .addOption('selection', '跟随选区')
           .addOption('right', '固定右侧')
           .addOption('top', '固定顶部')
+          .addOption('saved', '记住拖动位置')
           .setValue(this.plugin.settings.popupPosition)
           .onChange(async (value) => {
-            this.plugin.settings.popupPosition = value as any;
+            this.plugin.settings.popupPosition = value as typeof this.plugin.settings.popupPosition;
             await this.plugin.saveSettings();
           });
       });

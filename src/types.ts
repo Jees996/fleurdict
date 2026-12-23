@@ -28,6 +28,7 @@ export interface FleurDictSettings {
   aiTemperature: number;
   aiMaxTokens: number;
   aiStreaming: boolean;
+  aiDesktopHttps: boolean;
   aiDetailPrompt: string; // AI 详解自定义系统提示词，留空使用默认
 
   // 生词本
@@ -42,7 +43,7 @@ export interface FleurDictSettings {
   initialEaseFactor: number;
 
   // UI
-  popupPosition: 'selection' | 'right' | 'top';
+  popupPosition: 'selection' | 'right' | 'top' | 'saved';
   popupWidth: number;
   popupHeight?: number;
   popupLeft?: number;
@@ -108,6 +109,7 @@ export const DEFAULT_SETTINGS: FleurDictSettings = {
   aiTemperature: 0.7,
   aiMaxTokens: 8092,
   aiStreaming: true,
+  aiDesktopHttps: false,
   aiDetailPrompt: '',
 
   // 生词本
